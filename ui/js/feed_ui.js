@@ -79,6 +79,7 @@ window.FeedUI = (function () {
   }
 
   async function openVideo(videoId) {
+    searchOverlay.classList.add("hidden");
     watchSheet.classList.remove("hidden");
     watchSheet.classList.add("sheet-enter");
     relatedEl.innerHTML = "";
@@ -123,10 +124,13 @@ window.FeedUI = (function () {
   document.querySelectorAll(".nav-item").forEach((item) => {
     item.addEventListener("click", () => {
       const tab = item.dataset.tab;
-      if (tab === "revanced") {
-        window.ReVancedUI.openModal();
+      if (tab === "you") {
+        document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
+        item.classList.add("active");
+        window.YouUI.show();
         return;
       }
+      if (window.YouUI) window.YouUI.hide();
       document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
       item.classList.add("active");
       const chipsBar = document.getElementById("chips-bar");

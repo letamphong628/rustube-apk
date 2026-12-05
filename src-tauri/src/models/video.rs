@@ -79,7 +79,33 @@ pub struct WatchData {
     pub video_streams: Vec<StreamFormat>,
     pub audio_streams: Vec<StreamFormat>,
     pub hls_url: Option<String>,
+    pub embed_url: String,
     pub sponsor_segments: Vec<SponsorSegment>,
     pub related_videos: Vec<VideoItem>,
     pub comments: Vec<CommentItem>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct HistoryItem {
+    pub id: String,
+    pub title: String,
+    pub channel_name: String,
+    pub thumbnail: String,
+    pub watched_at: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PlaylistItem {
+    pub id: String,
+    pub name: String,
+    pub videos: Vec<HistoryItem>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct AccountProfile {
+    pub signed_in: bool,
+    pub name: String,
+    pub handle: String,
+    pub email: String,
+    pub avatar: String,
 }

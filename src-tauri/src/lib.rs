@@ -3,7 +3,7 @@ pub mod commands;
 pub mod config;
 pub mod models;
 
-use commands::{feed_cmd, settings_cmd, wallpaper_cmd};
+use commands::{account_cmd, feed_cmd, settings_cmd, wallpaper_cmd};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -19,6 +19,13 @@ pub fn run() {
             wallpaper_cmd::save_wallpaper_base64,
             wallpaper_cmd::get_wallpaper_data_url,
             wallpaper_cmd::clear_wallpaper,
+            account_cmd::get_account_profile,
+            account_cmd::save_account_profile,
+            account_cmd::logout_account,
+            account_cmd::get_watch_history,
+            account_cmd::add_watch_history,
+            account_cmd::get_playlists,
+            account_cmd::create_playlist,
         ])
         .run(tauri::generate_context!())
         .expect("error while running RustTube ReVanced application");

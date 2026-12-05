@@ -169,3 +169,95 @@
   padding: 12px 12px 8px;
   border-top: 1px solid var(--border-color);
 }
+
+#youtube-embed-player {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000000;
+}
+
+.you-view {
+  padding: calc(var(--topbar-height) + var(--safe-top) + 8px) 14px calc(var(--bottomnav-height) + var(--safe-bottom) + 24px);
+}
+
+.you-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.you-profile-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--bg-secondary);
+  margin-bottom: 18px;
+}
+
+.you-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent-red);
+  color: #ffffff;
+  font-size: 22px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.you-section-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 16px 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.history-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.history-card {
+  width: 156px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.history-card img {
+  width: 156px;
+  height: 88px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--bg-secondary);
+}
+
+.history-card-title {
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 5px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.playlist-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  margin-bottom: 8px;
+}

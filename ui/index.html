@@ -48,6 +48,25 @@
 
   <main class="main-feed" id="feed-container"></main>
 
+  <section class="you-view hidden" id="you-view">
+    <div class="you-header-row">
+      <h2 style="font-size:20px;font-weight:700">Bạn</h2>
+      <button class="icon-btn ripple" id="btn-you-settings" aria-label="Cài đặt">
+        <img src="icons/settings.svg" alt="Cài đặt" class="icon-img icon-tint" />
+      </button>
+    </div>
+    <div class="you-profile-card" id="you-profile-card"></div>
+    <div class="you-section-title">
+      <span>Lịch sử xem</span>
+    </div>
+    <div class="history-strip" id="you-history-list"></div>
+    <div class="you-section-title">
+      <span>Danh sách phát</span>
+      <button class="pill-btn" id="btn-new-playlist">+ Tạo mới</button>
+    </div>
+    <div id="you-playlists-list"></div>
+  </section>
+
   <nav class="bottom-nav">
     <button class="nav-item active ripple" data-tab="home" id="nav-home">
       <img src="icons/home.svg" alt="Trang chủ" class="icon-img icon-tint" />
@@ -64,9 +83,9 @@
       <img src="icons/subscriptions.svg" alt="Kênh đăng ký" class="icon-img icon-tint" />
       <span>Đăng ký</span>
     </button>
-    <button class="nav-item ripple" data-tab="revanced" id="nav-revanced">
-      <img src="icons/settings.svg" alt="ReVanced" class="icon-img icon-tint" />
-      <span>ReVanced</span>
+    <button class="nav-item ripple" data-tab="you" id="nav-you">
+      <img src="icons/subscriptions.svg" alt="Bạn" class="icon-img icon-tint" />
+      <span>Bạn</span>
     </button>
   </nav>
 
@@ -91,6 +110,7 @@
         </button>
       </div>
       <video id="video-player" controls playsinline></video>
+      <iframe id="youtube-embed-player" class="hidden" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
       <div class="gesture-zone gesture-left" id="gesture-left">
         <span class="seek-indicator" id="seek-left-ind">-10s</span>
       </div>
@@ -276,6 +296,7 @@
   <script src="js/theme.js"></script>
   <script src="js/player_controls.js"></script>
   <script src="js/feed_ui.js"></script>
+  <script src="js/you_ui.js"></script>
   <script src="js/revanced_ui.js"></script>
 </body>
 </html>

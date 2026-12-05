@@ -92,12 +92,45 @@ window.PlayerControls = (function () {
       if (match >= 0) chosenIdx = match;
     }
 
+    const embedEl = document.getElementById("youtube-embed-player");
+    const gestureL = document.getElementById("gesture-left");
+    const gestureR = document.getElementById("gesture-right");
+
+    const useEmbedFallback = () => {
+      videoEl.pause();
+      videoEl.removeAttribute("src");
+      videoEl.classList.add("hidden");
+      if (gestureL) gestureL.classList.add("hidden");
+      if (gestureR) gestureR.classList.add("hidden");
+      if (embedEl) {
+        embedEl.src = watchData.embed_url || `https://www.youtube-nocookie.com/embed/${watchData.video_id}?autoplay=1&playsinline=1&rel=0`;
+        embedEl.classList.remove("hidden");
+      }
+    };
+
     if (streams[chosenIdx]) {
+      if (embedEl) { embedEl.src = ""; embedEl.classList.add("hidden"); }
+      videoEl.classList.remove("hidden");
+      if (gestureL) gestureL.classList.remove("hidden");
+      if (gestureR) gestureR.classList.remove("hidden");
       qualitySelect.value = String(chosenIdx);
       videoEl.src = streams[chosenIdx].url;
+      videoEl.onerror = useEmbedFallback;
     } else if (watchData.hls_url) {
+      if (embedEl) { embedEl.src = ""; embedEl.classList.add("hidden"); }
+      videoEl.classList.remove("hidden");
       videoEl.src = watchData.hls_url;
+      videoEl.onerror = useEmbedFallback;
+    } else {
+      useEmbedFallback();
     }
+
+    window.RustTubeAPI.addWatchHistory(
+      watchData.video_id,
+      watchData.title || "YouTube Video",
+      watchData.channel.name || "YouTube",
+      `https://i.ytimg.com/vi/${watchData.video_id}/hqdefault.jpg`
+    ).catch(() => {});
 
     const defaultSpeed = settings.default_speed || 1.0;
     videoEl.playbackRate = defaultSpeed;
@@ -159,7 +192,11 @@ window.PlayerControls = (function () {
 
   document.getElementById("btn-close-watch").addEventListener("click", () => {
     const bgPlay = window.AppState && window.AppState.settings.background_play;
-    if (!bgPlay) videoEl.pause();
+    if (!bgPlay) {
+      videoEl.pause();
+      const embedEl = document.getElementById("youtube-embed-player");
+      if (embedEl) embedEl.src = "";
+    }
     document.getElementById("watch-sheet").classList.add("hidden");
   });
 

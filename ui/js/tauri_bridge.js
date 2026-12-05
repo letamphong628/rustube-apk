@@ -26,6 +26,14 @@ window.RustTubeAPI = (function () {
       invokeCmd("save_wallpaper_base64", { base64Data, extension }),
     getWallpaperDataUrl: () => invokeCmd("get_wallpaper_data_url"),
     clearWallpaper: () => invokeCmd("clear_wallpaper"),
+    getAccountProfile: () => invokeCmd("get_account_profile"),
+    saveAccountProfile: (profile) => invokeCmd("save_account_profile", { profile }),
+    logoutAccount: () => invokeCmd("logout_account"),
+    getWatchHistory: () => invokeCmd("get_watch_history"),
+    addWatchHistory: (id, title, channelName, thumbnail) =>
+      invokeCmd("add_watch_history", { id, title, channelName, thumbnail }),
+    getPlaylists: () => invokeCmd("get_playlists"),
+    createPlaylist: (name) => invokeCmd("create_playlist", { name }),
     showToast,
   };
 })();
