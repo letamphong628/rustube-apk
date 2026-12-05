@@ -1,0 +1,171 @@
+name: Build RustTube ReVanced APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK and Build Tools
+        run: |
+          sdkmanager --install "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264"
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+          echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/26.3.11579264" >> $GITHUB_ENV
+
+      - name: Setup Rust & Android Target (aarch64)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Rust Cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Install Tauri CLI v2
+        run: cargo install tauri-cli --version "^2.0" --locked
+
+      - name: Generate App Icon if missing
+        run: |
+          if [ ! -f "src-tauri/icons/icon.png" ]; then
+            python3 - << 'EOF'
+          import os, zlib, struct
+
+          def make_png(width, height):
+              raw = bytearray()
+              cx, cy = width // 2, height // 2
+              for y in range(height):
+                  raw.append(0)
+                  for x in range(width):
+                      # Nen do YouTube (#FF0000) voi bo goc mem & nut Play trang o giua
+                      dx, dy = abs(x - cx), abs(y - cy)
+                      in_bg = True
+                      r, g, b, a = 229, 9, 20, 255
+                      # Tam giac Play mau trang
+                      px = x - (cx - 65)
+                      py = y - cy
+                      if 0 <= px <= 150 and abs(py) <= (150 - px) * 0.62:
+                          r, g, b, a = 255, 255, 255, 255
+                      raw.extend((r, g, b, a))
+
+              def chunk(tag, data):
+                  return struct.pack("!I", len(data)) + tag + data + struct.pack("!I", zlib.crc32(tag + data) & 0xffffffff)
+
+              ihdr = struct.pack("!IIBBBBB", width, height, 8, 6, 0, 0, 0)
+              return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(raw), 9)) + chunk(b"IEND", b"")
+
+          os.makedirs("src-tauri/icons", exist_ok=True)
+          with open("src-tauri/icons/icon.png", "wb") as f:
+              f.write(make_png(512, 512))
+          EOF
+            cargo tauri icon src-tauri/icons/icon.png
+          fi
+
+      - name: Initialize Tauri Android Project
+        run: cargo tauri android init --ci
+
+      - name: Patch AndroidManifest.xml (Background Play, PiP, Wallpaper Permissions)
+        run: |
+          python3 - << 'EOF'
+          import xml.etree.ElementTree as ET
+
+          manifest_path = "src-tauri/gen/android/app/src/main/AndroidManifest.xml"
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
+
+          tree = ET.parse(manifest_path)
+          root = tree.getroot()
+
+          required_permissions = [
+              "android.permission.INTERNET",
+              "android.permission.ACCESS_NETWORK_STATE",
+              "android.permission.WAKE_LOCK",
+              "android.permission.FOREGROUND_SERVICE",
+              "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+              "android.permission.READ_MEDIA_IMAGES",
+              "android.permission.READ_EXTERNAL_STORAGE",
+          ]
+
+          existing = {
+              elem.attrib.get(f"{ANDROID_NS}name")
+              for elem in root.findall("uses-permission")
+          }
+
+          for perm in required_permissions:
+              if perm not in existing:
+                  p = ET.Element("uses-permission")
+                  p.set(f"{ANDROID_NS}name", perm)
+                  if perm == "android.permission.READ_EXTERNAL_STORAGE":
+                      p.set(f"{ANDROID_NS}maxSdkVersion", "32")
+                  root.insert(0, p)
+
+          app = root.find("application")
+          if app is not None:
+              app.set(f"{ANDROID_NS}usesCleartextTraffic", "true")
+              for activity in app.findall("activity"):
+                  activity.set(f"{ANDROID_NS}supportsPictureInPicture", "true")
+                  activity.set(
+                      f"{ANDROID_NS}configChanges",
+                      "orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"
+                  )
+
+          tree.write(manifest_path, encoding="utf-8", xml_declaration=True)
+          print("Patched AndroidManifest.xml successfully.")
+          EOF
+
+      - name: Build Android APK (ARM64)
+        run: cargo tauri android build --apk --target aarch64
+
+      - name: Align and Sign APK for Direct Installation
+        run: |
+          UNSIGNED_APK=$(find src-tauri/gen/android/app/build/outputs/apk -name "*release-unsigned.apk" | head -n 1)
+          if [ -z "$UNSIGNED_APK" ]; then
+            UNSIGNED_APK=$(find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" | head -n 1)
+          fi
+          echo "Found APK: $UNSIGNED_APK"
+
+          keytool -genkey -v \
+            -keystore rustube-release.keystore \
+            -alias rustube \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass rustube123 \
+            -keypass rustube123 \
+            -dname "CN=RustTube, OU=ReVanced, O=RustTube, L=VN, S=VN, C=VN"
+
+          BUILD_TOOLS="$ANDROID_SDK_ROOT/build-tools/34.0.0"
+          "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED_APK" RustTube-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks rustube-release.keystore \
+            --ks-key-alias rustube \
+            --ks-pass pass:rustube123 \
+            --key-pass pass:rustube123 \
+            --out RustTube-ReVanced.apk \
+            RustTube-aligned.apk
+
+          "$BUILD_TOOLS/apksigner" verify RustTube-ReVanced.apk
+          ls -lh RustTube-ReVanced.apk
+
+      - name: Upload RustTube-ReVanced.apk Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RustTube-ReVanced-APK
+          path: RustTube-ReVanced.apk
+          retention-days: 30

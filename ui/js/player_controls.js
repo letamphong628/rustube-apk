@@ -1,0 +1,167 @@
+window.PlayerControls = (function () {
+  const videoEl = document.getElementById("video-player");
+  const sbBar = document.getElementById("sb-bar");
+  const qualitySelect = document.getElementById("player-quality-select");
+  const speedSelect = document.getElementById("player-speed-select");
+
+  let activeSegments = [];
+  let skippedUuids = new Set();
+  let lastTapLeft = 0;
+  let lastTapRight = 0;
+
+  function formatCompact(num) {
+    if (num === null || num === undefined) return "--";
+    const n = Number(num);
+    if (Number.isNaN(n)) return String(num);
+    if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+    if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
+    return String(n);
+  }
+
+  function setupMediaSession(watchData) {
+    if (!("mediaSession" in navigator)) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: watchData.title,
+      artist: watchData.channel.name,
+      artwork: [
+        { src: `https://i.ytimg.com/vi/${watchData.video_id}/hqdefault.jpg`, sizes: "480x360", type: "image/jpeg" },
+      ],
+    });
+    navigator.mediaSession.setActionHandler("play", () => videoEl.play());
+    navigator.mediaSession.setActionHandler("pause", () => videoEl.pause());
+    navigator.mediaSession.setActionHandler("seekbackward", () => {
+      videoEl.currentTime = Math.max(0, videoEl.currentTime - 10);
+    });
+    navigator.mediaSession.setActionHandler("seekforward", () => {
+      videoEl.currentTime = Math.min(videoEl.duration || 0, videoEl.currentTime + 10);
+    });
+  }
+
+  function renderSponsorBar() {
+    sbBar.innerHTML = "";
+    const duration = videoEl.duration;
+    if (!duration || !Number.isFinite(duration) || activeSegments.length === 0) return;
+
+    activeSegments.forEach((seg) => {
+      const div = document.createElement("div");
+      div.className = `sb-segment ${seg.category}`;
+      const left = Math.max(0, (seg.start_time / duration) * 100);
+      const width = Math.max(0.5, ((seg.end_time - seg.start_time) / duration) * 100);
+      div.style.left = `${left}%`;
+      div.style.width = `${width}%`;
+      sbBar.appendChild(div);
+    });
+  }
+
+  function loadWatchData(watchData, settings) {
+    activeSegments = watchData.sponsor_segments || [];
+    skippedUuids = new Set();
+
+    document.getElementById("watch-title").textContent = watchData.title;
+    document.getElementById("watch-stats").textContent =
+      `${formatCompact(watchData.views)} lượt xem • ${watchData.published_date || "YouTube"}`;
+    document.getElementById("watch-channel-name").textContent = watchData.channel.name;
+    document.getElementById("watch-channel-subs").textContent = watchData.channel.subscriber_count || "";
+    const avatar = document.getElementById("watch-channel-avatar");
+    avatar.src = watchData.channel.avatar || "icons/youtube-logo.svg";
+
+    document.getElementById("watch-likes").textContent = watchData.likes || "Like";
+    document.getElementById("watch-dislikes").textContent =
+      settings.ryd_enabled && watchData.dislikes !== null ? formatCompact(watchData.dislikes) : "Dislike";
+
+    // Chọn danh sách stream (ưu tiên combined_streams có sẵn cả hình + tiếng)
+    const streams = watchData.combined_streams.length > 0
+      ? watchData.combined_streams
+      : watchData.video_streams;
+
+    qualitySelect.innerHTML = "";
+    streams.forEach((s, idx) => {
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = s.quality_label || `Stream ${idx + 1}`;
+      opt.dataset.url = s.url;
+      qualitySelect.appendChild(opt);
+    });
+
+    // Khóa chất lượng mặc định theo cài đặt ReVanced
+    let chosenIdx = 0;
+    if (settings.default_quality && settings.default_quality !== "auto") {
+      const match = streams.findIndex((s) =>
+        (s.quality_label || "").includes(settings.default_quality)
+      );
+      if (match >= 0) chosenIdx = match;
+    }
+
+    if (streams[chosenIdx]) {
+      qualitySelect.value = String(chosenIdx);
+      videoEl.src = streams[chosenIdx].url;
+    } else if (watchData.hls_url) {
+      videoEl.src = watchData.hls_url;
+    }
+
+    const defaultSpeed = settings.default_speed || 1.0;
+    videoEl.playbackRate = defaultSpeed;
+    speedSelect.value = String(defaultSpeed);
+
+    setupMediaSession(watchData);
+    videoEl.play().catch(() => {});
+  }
+
+  // Tự động tua SponsorBlock
+  videoEl.addEventListener("timeupdate", () => {
+    if (!activeSegments.length) return;
+    const t = videoEl.currentTime;
+    for (const seg of activeSegments) {
+      if (!skippedUuids.has(seg.uuid) && t >= seg.start_time && t < seg.end_time - 0.5) {
+        skippedUuids.add(seg.uuid);
+        videoEl.currentTime = seg.end_time;
+        window.RustTubeAPI.showToast(`SponsorBlock: Đã tua qua đoạn ${seg.category}`);
+        break;
+      }
+    }
+  });
+
+  videoEl.addEventListener("loadedmetadata", renderSponsorBar);
+
+  qualitySelect.addEventListener("change", () => {
+    const opt = qualitySelect.options[qualitySelect.selectedIndex];
+    if (!opt || !opt.dataset.url) return;
+    const current = videoEl.currentTime;
+    const wasPlaying = !videoEl.paused;
+    videoEl.src = opt.dataset.url;
+    videoEl.currentTime = current;
+    if (wasPlaying) videoEl.play().catch(() => {});
+  });
+
+  speedSelect.addEventListener("change", () => {
+    videoEl.playbackRate = parseFloat(speedSelect.value) || 1.0;
+  });
+
+  // Cử chỉ chạm 2 lần trái/phải tua 10 giây
+  function triggerSeek(delta, indId) {
+    videoEl.currentTime = Math.max(0, Math.min(videoEl.duration || 0, videoEl.currentTime + delta));
+    const ind = document.getElementById(indId);
+    ind.classList.add("active");
+    setTimeout(() => ind.classList.remove("active"), 450);
+  }
+
+  document.getElementById("gesture-left").addEventListener("click", () => {
+    const now = Date.now();
+    if (now - lastTapLeft < 320) triggerSeek(-10, "seek-left-ind");
+    lastTapLeft = now;
+  });
+
+  document.getElementById("gesture-right").addEventListener("click", () => {
+    const now = Date.now();
+    if (now - lastTapRight < 320) triggerSeek(10, "seek-right-ind");
+    lastTapRight = now;
+  });
+
+  document.getElementById("btn-close-watch").addEventListener("click", () => {
+    const bgPlay = window.AppState && window.AppState.settings.background_play;
+    if (!bgPlay) videoEl.pause();
+    document.getElementById("watch-sheet").classList.add("hidden");
+  });
+
+  return { loadWatchData };
+})();

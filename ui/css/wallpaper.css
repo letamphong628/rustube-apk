@@ -1,0 +1,53 @@
+#wallpaper-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: scale(1.06);
+  filter: blur(var(--wallpaper-blur));
+  opacity: 0;
+  transition: opacity 0.25s ease, filter 0.15s ease;
+  pointer-events: none;
+}
+
+#wallpaper-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(0, 0, 0, var(--wallpaper-opacity));
+  opacity: 0;
+  transition: opacity 0.2s ease, background 0.15s ease;
+  pointer-events: none;
+}
+
+body.has-wallpaper {
+  background: transparent;
+}
+
+body.has-wallpaper #wallpaper-layer,
+body.has-wallpaper #wallpaper-overlay {
+  opacity: 1;
+}
+
+body.has-wallpaper .top-bar,
+body.has-wallpaper .chips-bar,
+body.has-wallpaper .bottom-nav,
+body.has-wallpaper .watch-sheet,
+body.has-wallpaper .revanced-sheet,
+body.has-wallpaper .search-overlay {
+  background: var(--surface-glass);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+body.has-wallpaper .video-card {
+  background: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  margin: 0 8px 12px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+}

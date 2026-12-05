@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <title>RustTube ReVanced</title>
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/wallpaper.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/player.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/revanced_modal.css" />
+</head>
+<body>
+  <div id="wallpaper-layer"></div>
+  <div id="wallpaper-overlay"></div>
+
+  <header class="top-bar">
+    <div class="brand-group" id="btn-home-logo">
+      <img src="icons/youtube-logo.svg" alt="RustTube" class="brand-logo" />
+      <span class="brand-title">RustTube</span>
+      <span class="brand-badge">ReVanced</span>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn ripple" id="btn-cast" aria-label="Cast">
+        <img src="icons/cast.svg" alt="Cast" class="icon-img icon-tint" />
+      </button>
+      <button class="icon-btn ripple" id="btn-open-search" aria-label="Tìm kiếm">
+        <img src="icons/search.svg" alt="Search" class="icon-img icon-tint" />
+      </button>
+      <button class="icon-btn ripple" id="btn-open-revanced" aria-label="Cài đặt ReVanced">
+        <img src="icons/settings.svg" alt="Settings" class="icon-img icon-tint" />
+      </button>
+    </div>
+  </header>
+
+  <nav class="chips-bar" id="chips-bar">
+    <button class="chip active" data-category="Tất cả">Tất cả</button>
+    <button class="chip" data-category="Âm nhạc">Âm nhạc</button>
+    <button class="chip" data-category="Trò chơi">Trò chơi</button>
+    <button class="chip" data-category="Tin tức">Tin tức</button>
+    <button class="chip" data-category="Trực tiếp">Trực tiếp</button>
+    <button class="chip" data-category="Công nghệ">Công nghệ</button>
+    <button class="chip" data-category="Hoạt hình">Hoạt hình</button>
+  </nav>
+
+  <main class="main-feed" id="feed-container"></main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active ripple" data-tab="home" id="nav-home">
+      <img src="icons/home.svg" alt="Trang chủ" class="icon-img icon-tint" />
+      <span>Trang chủ</span>
+    </button>
+    <button class="nav-item ripple" data-tab="shorts" id="nav-shorts">
+      <img src="icons/shorts.svg" alt="Shorts" class="icon-img icon-tint" />
+      <span>Shorts</span>
+    </button>
+    <button class="nav-item ripple" data-tab="create" id="nav-create">
+      <img src="icons/create.svg" alt="Tạo" class="icon-img icon-tint" />
+    </button>
+    <button class="nav-item ripple" data-tab="subscriptions" id="nav-subs">
+      <img src="icons/subscriptions.svg" alt="Kênh đăng ký" class="icon-img icon-tint" />
+      <span>Đăng ký</span>
+    </button>
+    <button class="nav-item ripple" data-tab="revanced" id="nav-revanced">
+      <img src="icons/settings.svg" alt="ReVanced" class="icon-img icon-tint" />
+      <span>ReVanced</span>
+    </button>
+  </nav>
+
+  <section class="search-overlay hidden" id="search-overlay">
+    <div class="search-header">
+      <button class="icon-btn ripple" id="btn-close-search" aria-label="Quay lại">
+        <img src="icons/back.svg" alt="Back" class="icon-img icon-tint" />
+      </button>
+      <input type="search" id="search-input" class="search-input" placeholder="Tìm kiếm trên YouTube..." autocomplete="off" />
+      <button class="icon-btn ripple" id="btn-submit-search" aria-label="Tìm">
+        <img src="icons/search.svg" alt="Search" class="icon-img icon-tint" />
+      </button>
+    </div>
+    <div class="search-results" id="search-results"></div>
+  </section>
+
+  <section class="watch-sheet hidden" id="watch-sheet">
+    <div class="player-container">
+      <div class="player-top-controls">
+        <button id="btn-close-watch" aria-label="Đóng trình phát">
+          <img src="icons/back.svg" alt="Back" class="icon-img" />
+        </button>
+      </div>
+      <video id="video-player" controls playsinline></video>
+      <div class="gesture-zone gesture-left" id="gesture-left">
+        <span class="seek-indicator" id="seek-left-ind">-10s</span>
+      </div>
+      <div class="gesture-zone gesture-right" id="gesture-right">
+        <span class="seek-indicator" id="seek-right-ind">+10s</span>
+      </div>
+      <div class="sb-bar" id="sb-bar"></div>
+    </div>
+    <div class="watch-scroll" id="watch-scroll">
+      <h1 class="watch-title" id="watch-title"></h1>
+      <div class="watch-stats" id="watch-stats"></div>
+      <div class="watch-channel-row">
+        <div class="watch-channel-info">
+          <img id="watch-channel-avatar" class="channel-avatar" alt="Channel" />
+          <div>
+            <div class="watch-channel-name" id="watch-channel-name"></div>
+            <div class="watch-channel-subs" id="watch-channel-subs"></div>
+          </div>
+        </div>
+        <button class="subscribe-btn" id="btn-subscribe">Đăng ký</button>
+      </div>
+      <div class="action-pills">
+        <button class="pill-btn" id="btn-like">
+          <img src="icons/like.svg" alt="Like" class="icon-tint" />
+          <span id="watch-likes">0</span>
+        </button>
+        <button class="pill-btn" id="btn-dislike">
+          <img src="icons/dislike.svg" alt="Dislike" class="icon-tint" />
+          <span id="watch-dislikes">--</span>
+        </button>
+        <button class="pill-btn" id="btn-share">
+          <img src="icons/share.svg" alt="Share" class="icon-tint" />
+          <span>Chia sẻ</span>
+        </button>
+        <select id="player-quality-select" class="setting-select" aria-label="Chất lượng"></select>
+        <select id="player-speed-select" class="setting-select" aria-label="Tốc độ">
+          <option value="1">1.0x</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+          <option value="1.75">1.75x</option>
+          <option value="2">2.0x</option>
+        </select>
+      </div>
+      <div class="related-heading">Video tiếp theo</div>
+      <div id="related-videos"></div>
+    </div>
+  </section>
+
+  <section class="revanced-sheet hidden" id="revanced-sheet">
+    <div class="sheet-header">
+      <button class="icon-btn ripple" id="btn-close-revanced" aria-label="Đóng">
+        <img src="icons/back.svg" alt="Back" class="icon-img icon-tint" />
+      </button>
+      <h2>Cài đặt ReVanced &amp; Giao diện</h2>
+    </div>
+    <div class="sheet-body">
+      <div class="settings-group">
+        <div class="settings-group-title">Giao diện &amp; Ảnh nền tùy chỉnh</div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">Chủ đề hệ thống</div>
+            <div class="setting-desc">Theo Android hoặc chọn AMOLED Black</div>
+          </div>
+          <select id="set-theme" class="setting-select">
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="amoled">AMOLED Black</option>
+          </select>
+        </div>
+        <div class="wallpaper-actions">
+          <button class="btn-primary" id="btn-pick-wallpaper">Chọn ảnh từ máy</button>
+          <button class="btn-secondary" id="btn-clear-wallpaper">Khôi phục nền gốc</button>
+          <input type="file" id="wallpaper-file-input" accept="image/*" class="hidden" />
+        </div>
+        <div class="range-row">
+          <div class="range-header">
+            <span>Độ mờ kính (Blur)</span>
+            <span id="val-blur">8px</span>
+          </div>
+          <input type="range" id="set-blur" class="range-input" min="0" max="20" value="8" />
+        </div>
+        <div class="range-row">
+          <div class="range-header">
+            <span>Độ tối lớp phủ (Opacity)</span>
+            <span id="val-opacity">45%</span>
+          </div>
+          <input type="range" id="set-opacity" class="range-input" min="0" max="85" value="45" />
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-group-title">Chặn quảng cáo (Rust AdBlock)</div>
+        <div class="setting-row">
+          <div class="setting-label">Chặn 100% quảng cáo Video</div>
+          <label class="switch"><input type="checkbox" id="set-block-video-ads" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Ẩn thẻ quảng cáo Home &amp; Search</div>
+          <label class="switch"><input type="checkbox" id="set-block-feed-ads" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Chặn popup YouTube Premium</div>
+          <label class="switch"><input type="checkbox" id="set-block-premium" /><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-group-title">SponsorBlock &amp; Return YouTube Dislike</div>
+        <div class="setting-row">
+          <div class="setting-label">Bật SponsorBlock tự động tua</div>
+          <label class="switch"><input type="checkbox" id="set-sb-enabled" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Tua đoạn Tài trợ (Sponsor)</div>
+          <label class="switch"><input type="checkbox" id="set-sb-sponsor" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Tua đoạn Intro / Outro</div>
+          <label class="switch"><input type="checkbox" id="set-sb-intro" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Tua đoạn Tự quảng cáo (Self-Promo)</div>
+          <label class="switch"><input type="checkbox" id="set-sb-selfpromo" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Hiện số Dislike thật (RYD)</div>
+          <label class="switch"><input type="checkbox" id="set-ryd-enabled" /><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-group-title">Trình phát &amp; Phát nền</div>
+        <div class="setting-row">
+          <div class="setting-label">Phát nền tắt màn hình (Background Play)</div>
+          <label class="switch"><input type="checkbox" id="set-bg-play" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Chất lượng mặc định</div>
+          <select id="set-default-quality" class="setting-select">
+            <option value="auto">Auto</option>
+            <option value="720p">720p</option>
+            <option value="1080p">1080p</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Tốc độ phát mặc định</div>
+          <select id="set-default-speed" class="setting-select">
+            <option value="1">1.0x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+            <option value="1.75">1.75x</option>
+            <option value="2">2.0x</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-group-title">Ẩn thành phần thừa (Layout)</div>
+        <div class="setting-row">
+          <div class="setting-label">Ẩn tab Shorts &amp; kệ Shorts</div>
+          <label class="switch"><input type="checkbox" id="set-hide-shorts" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Ẩn nút Tạo (+)</div>
+          <label class="switch"><input type="checkbox" id="set-hide-create" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Ẩn nút Cast</div>
+          <label class="switch"><input type="checkbox" id="set-hide-cast" /><span class="slider"></span></label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Ẩn Mix / Playlist tự động</div>
+          <label class="switch"><input type="checkbox" id="set-hide-mixes" /><span class="slider"></span></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast-banner" id="toast-banner"></div>
+
+  <script src="js/tauri_bridge.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/player_controls.js"></script>
+  <script src="js/feed_ui.js"></script>
+  <script src="js/revanced_ui.js"></script>
+</body>
+</html>

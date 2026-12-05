@@ -1,0 +1,171 @@
+.watch-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: var(--bg-primary);
+  padding-top: var(--safe-top);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.player-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000000;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+#video-player {
+  width: 100%;
+  height: 100%;
+  background: #000000;
+}
+
+.player-top-controls {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.player-top-controls button {
+  pointer-events: auto;
+  background: rgba(0, 0, 0, 0.55);
+  color: #ffffff;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.player-top-controls button img {
+  filter: invert(1);
+}
+
+.gesture-zone {
+  position: absolute;
+  top: 44px;
+  bottom: 44px;
+  width: 42%;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  pointer-events: auto;
+}
+
+.gesture-left {
+  left: 0;
+}
+
+.gesture-right {
+  right: 0;
+}
+
+.seek-indicator {
+  padding: 12px 18px;
+  border-radius: 32px;
+  background: rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.seek-indicator.active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.sb-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.25);
+  z-index: 12;
+  pointer-events: none;
+}
+
+.sb-segment {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: #00d400;
+}
+
+.sb-segment.intro {
+  background: #00ffff;
+}
+
+.sb-segment.outro {
+  background: #0202ed;
+}
+
+.sb-segment.selfpromo {
+  background: #ffff00;
+}
+
+.watch-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: calc(var(--safe-bottom) + 24px);
+}
+
+.watch-title {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  padding: 12px 12px 4px;
+}
+
+.watch-stats {
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding: 0 12px 8px;
+}
+
+.watch-channel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+}
+
+.watch-channel-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.watch-channel-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.watch-channel-subs {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.related-heading {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 12px 12px 8px;
+  border-top: 1px solid var(--border-color);
+}

@@ -1,0 +1,45 @@
+:root {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f2f2f2;
+  --bg-elevated: #ffffff;
+  --bg-chip: rgba(0, 0, 0, 0.06);
+  --bg-chip-active: #0f0f0f;
+  --text-primary: #0f0f0f;
+  --text-secondary: #606060;
+  --text-chip-active: #ffffff;
+  --border-color: rgba(0, 0, 0, 0.1);
+  --accent-red: #ff0000;
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --wallpaper-blur: 8px;
+  --wallpaper-opacity: 0.45;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --topbar-height: 52px;
+  --bottomnav-height: 56px;
+}
+
+[data-theme="dark"] {
+  --bg-primary: #0f0f0f;
+  --bg-secondary: #272727;
+  --bg-elevated: #1f1f1f;
+  --bg-chip: rgba(255, 255, 255, 0.1);
+  --bg-chip-active: #f1f1f1;
+  --text-primary: #f1f1f1;
+  --text-secondary: #aaaaaa;
+  --text-chip-active: #0f0f0f;
+  --border-color: rgba(255, 255, 255, 0.12);
+  --surface-glass: rgba(15, 15, 15, 0.68);
+}
+
+[data-theme="amoled"] {
+  --bg-primary: #000000;
+  --bg-secondary: #161616;
+  --bg-elevated: #0d0d0d;
+  --bg-chip: rgba(255, 255, 255, 0.12);
+  --bg-chip-active: #ffffff;
+  --text-primary: #ffffff;
+  --text-secondary: #9a9a9a;
+  --text-chip-active: #000000;
+  --border-color: rgba(255, 255, 255, 0.1);
+  --surface-glass: rgba(0, 0, 0, 0.65);
+}
