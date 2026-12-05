@@ -31,7 +31,7 @@ jobs:
       - name: Setup Rust & Android Target (aarch64)
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
 
       - name: Rust Cache
         uses: swatinem/rust-cache@v2
@@ -126,7 +126,7 @@ jobs:
           PYEOF
 
       - name: Build Android APK (ARM64)
-        run: cargo tauri android build --apk --target aarch64
+        run: cargo tauri android build --apk
 
       - name: Align and Sign APK for Direct Installation
         run: |

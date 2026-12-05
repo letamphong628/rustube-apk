@@ -43,6 +43,7 @@ body.has-wallpaper .search-overlay {
 }
 
 body.has-wallpaper .video-card {
+  width: calc(100% - 16px);
   background: var(--surface-glass);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);

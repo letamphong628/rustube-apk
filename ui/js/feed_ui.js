@@ -129,13 +129,47 @@ window.FeedUI = (function () {
       }
       document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
       item.classList.add("active");
-      if (tab === "home") loadHome("Tất cả");
-      else if (tab === "shorts") loadHome("YouTube Shorts");
+      const chipsBar = document.getElementById("chips-bar");
+      if (tab === "home") {
+        chipsBar.classList.remove("hidden");
+        feedEl.classList.remove("shorts-feed");
+        loadHome("Tất cả");
+      } else if (tab === "shorts") {
+        chipsBar.classList.add("hidden");
+        feedEl.classList.add("shorts-feed");
+        loadShorts();
+      }
       else if (tab === "subscriptions") loadHome("Trending Vietnam");
     });
   });
 
   document.getElementById("btn-home-logo").addEventListener("click", () => loadHome("Tất cả"));
+
+
+  async function loadShorts() {
+    renderSkeletons(feedEl, 2);
+    try {
+      const videos = await window.RustTubeAPI.searchYouTube("#shorts");
+      feedEl.innerHTML = "";
+      videos.forEach((v) => {
+        const card = document.createElement("div");
+        card.className = "short-card";
+        card.innerHTML = `
+          <img src="${v.thumbnail}" alt="" />
+          <div class="short-overlay">
+            <div class="short-title"></div>
+            <div class="short-channel"></div>
+          </div>
+        `;
+        card.querySelector(".short-title").textContent = v.title;
+        card.querySelector(".short-channel").textContent = `${v.channel_name} • ${v.views}`;
+        card.addEventListener("click", () => openVideo(v.id));
+        feedEl.appendChild(card);
+      });
+    } catch (err) {
+      feedEl.innerHTML = `<div style="padding:24px;text-align:center;color:var(--accent-red)">Lỗi tải Shorts: ${err}</div>`;
+    }
+  }
 
   return { loadHome, openVideo };
 })();

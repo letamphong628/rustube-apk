@@ -31,9 +31,13 @@ fn web_context() -> Value {
 fn android_player_context() -> Value {
     json!({
         "client": {
-            "clientName": "ANDROID",
-            "clientVersion": "19.29.37",
-            "androidSdkVersion": 34,
+            "clientName": "ANDROID_VR",
+            "clientVersion": "1.60.19",
+            "deviceMake": "Oculus",
+            "deviceModel": "Quest 3",
+            "osName": "Android",
+            "osVersion": "12L",
+            "androidSdkVersion": 32,
             "hl": "vi",
             "gl": "VN"
         }
@@ -322,7 +326,7 @@ pub async fn fetch_watch_data(
     let (player_res, next_res, sb_segments, ryd_data) = tokio::join!(
         HTTP_CLIENT
             .post(format!("{}/player?prettyPrint=false", INNERTUBE_BASE))
-            .header("User-Agent", "com.google.android.youtube/19.29.37 (Linux; U; Android 14) gzip")
+            .header("User-Agent", "com.google.android.apps.youtube.vr.oculus/1.60.19 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip")
             .json(&player_payload)
             .send(),
         HTTP_CLIENT
