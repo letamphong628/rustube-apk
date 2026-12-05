@@ -10,8 +10,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Checkout repository (SHA-256 compatible)
+        run: |
+          git clone --depth 1 "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" .
+          git checkout "${{ github.ref_name }}"
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -44,7 +46,7 @@ jobs:
       - name: Generate App Icon if missing
         run: |
           if [ ! -f "src-tauri/icons/icon.png" ]; then
-            python3 - << 'EOF'
+            python3 - << 'PYEOF'
           import os, zlib, struct
 
           def make_png(width, height):
@@ -53,11 +55,7 @@ jobs:
               for y in range(height):
                   raw.append(0)
                   for x in range(width):
-                      # Nen do YouTube (#FF0000) voi bo goc mem & nut Play trang o giua
-                      dx, dy = abs(x - cx), abs(y - cy)
-                      in_bg = True
                       r, g, b, a = 229, 9, 20, 255
-                      # Tam giac Play mau trang
                       px = x - (cx - 65)
                       py = y - cy
                       if 0 <= px <= 150 and abs(py) <= (150 - px) * 0.62:
@@ -73,7 +71,7 @@ jobs:
           os.makedirs("src-tauri/icons", exist_ok=True)
           with open("src-tauri/icons/icon.png", "wb") as f:
               f.write(make_png(512, 512))
-          EOF
+          PYEOF
             cargo tauri icon src-tauri/icons/icon.png
           fi
 
@@ -82,7 +80,7 @@ jobs:
 
       - name: Patch AndroidManifest.xml (Background Play, PiP, Wallpaper Permissions)
         run: |
-          python3 - << 'EOF'
+          python3 - << 'PYEOF'
           import xml.etree.ElementTree as ET
 
           manifest_path = "src-tauri/gen/android/app/src/main/AndroidManifest.xml"
@@ -127,7 +125,7 @@ jobs:
 
           tree.write(manifest_path, encoding="utf-8", xml_declaration=True)
           print("Patched AndroidManifest.xml successfully.")
-          EOF
+          PYEOF
 
       - name: Build Android APK (ARM64)
         run: cargo tauri android build --apk --target aarch64
