@@ -21,14 +21,12 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android NDK and Build Tools
         run: |
-          sdkmanager --install "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264"
-          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
-          echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/26.3.11579264" >> $GITHUB_ENV
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" --install "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/26.3.11579264" >> $GITHUB_ENV
 
       - name: Setup Rust & Android Target (aarch64)
         uses: dtolnay/rust-toolchain@stable
@@ -148,7 +146,7 @@ jobs:
             -keypass rustube123 \
             -dname "CN=RustTube, OU=ReVanced, O=RustTube, L=VN, S=VN, C=VN"
 
-          BUILD_TOOLS="$ANDROID_SDK_ROOT/build-tools/34.0.0"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
           "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED_APK" RustTube-aligned.apk
           "$BUILD_TOOLS/apksigner" sign \
             --ks rustube-release.keystore \
