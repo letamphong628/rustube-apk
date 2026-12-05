@@ -229,6 +229,12 @@ pub async fn fetch_home_feed(
         }
     }
 
+    if videos.is_empty() {
+        if let Ok(fallback_vids) = search_videos("thịnh hành việt nam", settings).await {
+            videos = fallback_vids;
+        }
+    }
+
     Ok(videos)
 }
 
@@ -357,7 +363,7 @@ pub async fn fetch_watch_data(
     );
 
     let details = player_json.get("videoDetails").unwrap_or(&Value::Null);
-    let title = details
+    let mut title = details
         .get("title")
         .and_then(|v| v.as_str())
         .unwrap_or("Untitled Video")
@@ -367,7 +373,7 @@ pub async fn fetch_watch_data(
         .and_then(|v| v.as_str())
         .unwrap_or("")
         .to_string();
-    let author = details
+    let mut author = details
         .get("author")
         .and_then(|v| v.as_str())
         .unwrap_or("Unknown Channel")
@@ -377,7 +383,7 @@ pub async fn fetch_watch_data(
         .and_then(|v| v.as_str())
         .unwrap_or("")
         .to_string();
-    let views = details
+    let mut views = details
         .get("viewCount")
         .and_then(|v| v.as_str())
         .unwrap_or("0")
@@ -432,6 +438,19 @@ pub async fn fetch_watch_data(
             {
                 for c in contents {
                     if let Some(primary) = c.get("videoPrimaryInfoRenderer") {
+                        let next_title = extract_text(primary.get("title").unwrap_or(&Value::Null));
+                        if !next_title.is_empty() && (title == "Untitled Video" || title.is_empty()) {
+                            title = next_title;
+                        }
+                        let next_views = extract_text(
+                            primary
+                                .pointer("/viewCount/videoViewCountRenderer/shortViewCount")
+                                .or_else(|| primary.pointer("/viewCount/videoViewCountRenderer/viewCount"))
+                                .unwrap_or(&Value::Null),
+                        );
+                        if !next_views.is_empty() && (views == "0" || views.is_empty()) {
+                            views = next_views;
+                        }
                         published_date = extract_text(
                             primary.get("dateText").unwrap_or(&Value::Null),
                         );
@@ -446,6 +465,10 @@ pub async fn fetch_watch_data(
                     }
                     if let Some(secondary) = c.get("videoSecondaryInfoRenderer") {
                         if let Some(owner) = secondary.pointer("/owner/videoOwnerRenderer") {
+                            let next_author = extract_text(owner.get("title").unwrap_or(&Value::Null));
+                            if !next_author.is_empty() && (author == "Unknown Channel" || author.is_empty()) {
+                                author = next_author;
+                            }
                             channel_avatar = best_thumbnail(
                                 owner.get("thumbnail").unwrap_or(&Value::Null),
                             );
@@ -462,6 +485,19 @@ pub async fn fetch_watch_data(
             {
                 collect_videos_recursive(secondary_results, settings, &mut related_videos);
             }
+        }
+    }
+
+    if related_videos.is_empty() {
+        let q = if title != "Untitled Video" && !title.is_empty() {
+            title.clone()
+        } else {
+            "âm nhạc việt nam".to_string()
+        };
+        if let Ok(mut found) = search_videos(&q, settings).await {
+            found.retain(|v| v.id != video_id);
+            found.truncate(12);
+            related_videos = found;
         }
     }
 

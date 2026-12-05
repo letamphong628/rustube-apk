@@ -58,6 +58,10 @@ window.PlayerControls = (function () {
     skippedUuids = new Set();
 
     document.getElementById("watch-title").textContent = watchData.title;
+    const miniTitle = document.getElementById("mini-title");
+    const miniChannel = document.getElementById("mini-channel");
+    if (miniTitle) miniTitle.textContent = watchData.title;
+    if (miniChannel) miniChannel.textContent = watchData.channel.name;
     document.getElementById("watch-stats").textContent =
       `${formatCompact(watchData.views)} lượt xem • ${watchData.published_date || "YouTube"}`;
     document.getElementById("watch-channel-name").textContent = watchData.channel.name;
@@ -190,14 +194,49 @@ window.PlayerControls = (function () {
     lastTapRight = now;
   });
 
+  const watchSheetEl = document.getElementById("watch-sheet");
+  const btnMiniPlay = document.getElementById("btn-mini-play");
+
+  // Bấm mũi tên quay lại -> thu nhỏ thành Mini-Player ở góc dưới bên trái
   document.getElementById("btn-close-watch").addEventListener("click", () => {
-    const bgPlay = window.AppState && window.AppState.settings.background_play;
-    if (!bgPlay) {
-      videoEl.pause();
-      const embedEl = document.getElementById("youtube-embed-player");
-      if (embedEl) embedEl.src = "";
+    watchSheetEl.classList.remove("sheet-enter");
+    watchSheetEl.classList.add("minimized");
+  });
+
+  // Chạm vào thanh Mini-Player -> phóng to lại toàn màn hình
+  document.getElementById("mini-expand-area").addEventListener("click", () => {
+    watchSheetEl.classList.remove("minimized");
+  });
+
+  // Nút Phát / Tạm dừng trên Mini-Player
+  btnMiniPlay.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!videoEl.classList.contains("hidden")) {
+      if (videoEl.paused) {
+        videoEl.play().catch(() => {});
+        btnMiniPlay.textContent = "⏸";
+      } else {
+        videoEl.pause();
+        btnMiniPlay.textContent = "▶";
+      }
+    } else {
+      // Nếu đang phát bằng iframe embed, phóng to để điều khiển
+      watchSheetEl.classList.remove("minimized");
     }
-    document.getElementById("watch-sheet").classList.add("hidden");
+  });
+
+  videoEl.addEventListener("play", () => { if (btnMiniPlay) btnMiniPlay.textContent = "⏸"; });
+  videoEl.addEventListener("pause", () => { if (btnMiniPlay) btnMiniPlay.textContent = "▶"; });
+
+  // Nút X trên Mini-Player -> dừng và tắt hẳn video
+  document.getElementById("btn-mini-close").addEventListener("click", (e) => {
+    e.stopPropagation();
+    videoEl.pause();
+    videoEl.removeAttribute("src");
+    const embedEl = document.getElementById("youtube-embed-player");
+    if (embedEl) embedEl.src = "";
+    watchSheetEl.classList.remove("minimized");
+    watchSheetEl.classList.add("hidden");
   });
 
   return { loadWatchData };

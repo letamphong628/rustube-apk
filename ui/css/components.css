@@ -199,3 +199,57 @@
   font-size: 13px;
   opacity: 0.88;
 }
+
+.short-iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000000;
+}
+
+.short-actions {
+  position: absolute;
+  right: 10px;
+  bottom: 92px;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.short-action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.short-action-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.short-action-circle img {
+  width: 22px;
+  height: 22px;
+  filter: invert(1);
+}
+
+.short-overlay {
+  z-index: 10;
+  padding-right: 68px;
+  pointer-events: none;
+}

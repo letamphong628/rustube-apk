@@ -80,6 +80,7 @@ window.FeedUI = (function () {
 
   async function openVideo(videoId) {
     searchOverlay.classList.add("hidden");
+    watchSheet.classList.remove("minimized");
     watchSheet.classList.remove("hidden");
     watchSheet.classList.add("sheet-enter");
     relatedEl.innerHTML = "";
@@ -150,16 +151,56 @@ window.FeedUI = (function () {
   document.getElementById("btn-home-logo").addEventListener("click", () => loadHome("Tất cả"));
 
 
+  let shortsObserver = null;
+
   async function loadShorts() {
+    if (shortsObserver) shortsObserver.disconnect();
     renderSkeletons(feedEl, 2);
     try {
-      const videos = await window.RustTubeAPI.searchYouTube("#shorts");
+      const videos = await window.RustTubeAPI.searchYouTube("#shorts việt nam");
       feedEl.innerHTML = "";
+
+      shortsObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const iframe = entry.target.querySelector(".short-iframe");
+            const vidId = entry.target.dataset.videoId;
+            if (!iframe || !vidId) return;
+            if (entry.isIntersecting) {
+              const targetUrl = `https://www.youtube-nocookie.com/embed/${vidId}?autoplay=1&playsinline=1&loop=1&playlist=${vidId}&rel=0`;
+              if (iframe.src !== targetUrl) iframe.src = targetUrl;
+            } else {
+              if (iframe.src) iframe.src = "";
+            }
+          });
+        },
+        { root: feedEl, threshold: 0.65 }
+      );
+
       videos.forEach((v) => {
         const card = document.createElement("div");
         card.className = "short-card";
+        card.dataset.videoId = v.id;
         card.innerHTML = `
-          <img src="${v.thumbnail}" alt="" />
+          <iframe class="short-iframe" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+          <div class="short-actions">
+            <button class="short-action-btn" data-act="like">
+              <div class="short-action-circle"><img src="icons/like.svg" alt="Like" /></div>
+              <span>Thích</span>
+            </button>
+            <button class="short-action-btn" data-act="dislike">
+              <div class="short-action-circle"><img src="icons/dislike.svg" alt="Dislike" /></div>
+              <span>Không thích</span>
+            </button>
+            <button class="short-action-btn" data-act="comment">
+              <div class="short-action-circle"><span style="font-size:18px">💬</span></div>
+              <span>Bình luận</span>
+            </button>
+            <button class="short-action-btn" data-act="share">
+              <div class="short-action-circle"><img src="icons/share.svg" alt="Share" /></div>
+              <span>Chia sẻ</span>
+            </button>
+          </div>
           <div class="short-overlay">
             <div class="short-title"></div>
             <div class="short-channel"></div>
@@ -167,8 +208,24 @@ window.FeedUI = (function () {
         `;
         card.querySelector(".short-title").textContent = v.title;
         card.querySelector(".short-channel").textContent = `${v.channel_name} • ${v.views}`;
-        card.addEventListener("click", () => openVideo(v.id));
+
+        card.querySelectorAll(".short-action-btn").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const act = btn.dataset.act;
+            if (act === "like") window.RustTubeAPI.showToast("Đã thích video Short");
+            else if (act === "dislike") window.RustTubeAPI.showToast("Đã gửi Không thích");
+            else if (act === "comment") window.RustTubeAPI.showToast("Đang mở bình luận...");
+            else if (act === "share") {
+              const link = `https://youtube.com/shorts/${v.id}`;
+              if (navigator.clipboard) navigator.clipboard.writeText(link).catch(() => {});
+              window.RustTubeAPI.showToast("Đã sao chép liên kết Short");
+            }
+          });
+        });
+
         feedEl.appendChild(card);
+        shortsObserver.observe(card);
       });
     } catch (err) {
       feedEl.innerHTML = `<div style="padding:24px;text-align:center;color:var(--accent-red)">Lỗi tải Shorts: ${err}</div>`;
