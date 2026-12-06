@@ -107,7 +107,7 @@ window.PlayerControls = (function () {
       if (gestureL) gestureL.classList.add("hidden");
       if (gestureR) gestureR.classList.add("hidden");
       if (embedEl) {
-        embedEl.src = watchData.embed_url || `https://www.youtube-nocookie.com/embed/${watchData.video_id}?autoplay=1&playsinline=1&rel=0`;
+        embedEl.src = watchData.embed_url || `https://www.youtube-nocookie.com/embed/${watchData.video_id}?autoplay=1&playsinline=1&rel=0&enablejsapi=1`;
         embedEl.classList.remove("hidden");
       }
     };
@@ -283,7 +283,40 @@ window.PlayerControls = (function () {
 
   window.addEventListener("android-pip-change", (e) => {
     document.body.classList.toggle("in-pip-mode", !!e.detail);
+    setTimeout(forceKeepPlaying, 150);
+    setTimeout(forceKeepPlaying, 500);
   });
+
+  // Giả vờ luôn ở trong app (chặn YouTube phát hiện chuyển tab / tắt màn hình)
+  try {
+    Object.defineProperty(document, "hidden", { get: () => false, configurable: true });
+    Object.defineProperty(document, "visibilityState", { get: () => "visible", configurable: true });
+    ["visibilitychange", "webkitvisibilitychange", "pagehide", "blur"].forEach((ev) => {
+      window.addEventListener(ev, (e) => e.stopImmediatePropagation(), true);
+      document.addEventListener(ev, (e) => e.stopImmediatePropagation(), true);
+    });
+  } catch (_) {}
+
+  function forceKeepPlaying() {
+    if (!videoEl.classList.contains("hidden")) {
+      videoEl.play().catch(() => {});
+    }
+    const embedEl = document.getElementById("youtube-embed-player");
+    if (embedEl && !embedEl.classList.contains("hidden") && embedEl.contentWindow) {
+      try {
+        embedEl.contentWindow.postMessage(
+          JSON.stringify({ event: "command", func: "playVideo", args: [] }),
+          "*"
+        );
+      } catch (_) {}
+    }
+  }
+
+  window.addEventListener("android-bg-resume", () => {
+    setTimeout(forceKeepPlaying, 120);
+    setTimeout(forceKeepPlaying, 450);
+  });
+
 
   const btnAudioBg = document.getElementById("btn-audio-bg");
   if (btnAudioBg) {

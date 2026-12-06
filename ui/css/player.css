@@ -359,3 +359,44 @@ body.in-pip-mode .player-container {
   height: 100vh !important;
   aspect-ratio: auto !important;
 }
+
+html:has(body.in-pip-mode),
+body.in-pip-mode {
+  overflow: hidden !important;
+  background: #000000 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+body.in-pip-mode .watch-sheet,
+body.in-pip-mode .watch-sheet.minimized {
+  position: fixed !important;
+  inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  z-index: 9999 !important;
+}
+
+body.in-pip-mode .player-container {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  aspect-ratio: auto !important;
+}
+
+body.in-pip-mode #video-player,
+body.in-pip-mode #youtube-embed-player {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  object-fit: cover !important;
+}

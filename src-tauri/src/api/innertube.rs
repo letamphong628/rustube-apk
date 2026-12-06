@@ -519,7 +519,7 @@ pub async fn fetch_watch_data(
         video_streams,
         audio_streams,
         hls_url,
-        embed_url: format!("https://www.youtube-nocookie.com/embed/{}?autoplay=1&playsinline=1&rel=0", video_id),
+        embed_url: format!("https://www.youtube-nocookie.com/embed/{}?autoplay=1&playsinline=1&rel=0&enablejsapi=1", video_id),
         sponsor_segments: sb_segments,
         related_videos,
         comments,
