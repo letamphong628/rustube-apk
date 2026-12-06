@@ -337,3 +337,25 @@
   font-size: 16px;
   flex-shrink: 0;
 }
+
+body.in-pip-mode .top-bar,
+body.in-pip-mode .chips-bar,
+body.in-pip-mode .bottom-nav,
+body.in-pip-mode .player-top-controls,
+body.in-pip-mode .watch-scroll,
+body.in-pip-mode .mini-player-bar {
+  display: none !important;
+}
+
+body.in-pip-mode .watch-sheet {
+  padding-top: 0 !important;
+  inset: 0 !important;
+  height: 100vh !important;
+  background: #000000 !important;
+}
+
+body.in-pip-mode .player-container {
+  width: 100vw !important;
+  height: 100vh !important;
+  aspect-ratio: auto !important;
+}

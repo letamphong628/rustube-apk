@@ -253,3 +253,46 @@
   padding-right: 68px;
   pointer-events: none;
 }
+
+.shorts-feed {
+  position: fixed;
+  top: calc(var(--topbar-height) + var(--safe-top));
+  bottom: calc(var(--bottomnav-height) + var(--safe-bottom));
+  left: 0;
+  right: 0;
+  height: auto !important;
+  padding: 0 !important;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  background: #000000;
+  z-index: 30;
+}
+
+.short-card {
+  position: relative;
+  width: 100%;
+  height: 100% !important;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background: #000000;
+  overflow: hidden;
+}
+
+.short-thumb-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+.short-iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  z-index: 2;
+}

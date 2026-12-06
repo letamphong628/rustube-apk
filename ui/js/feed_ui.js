@@ -153,12 +153,20 @@ window.FeedUI = (function () {
 
   let shortsObserver = null;
 
+  function buildShortUrl(vidId) {
+    return `https://www.youtube.com/embed/${vidId}?autoplay=1&playsinline=1&loop=1&playlist=${vidId}&rel=0&modestbranding=1`;
+  }
+
   async function loadShorts() {
     if (shortsObserver) shortsObserver.disconnect();
     renderSkeletons(feedEl, 2);
     try {
-      const videos = await window.RustTubeAPI.searchYouTube("#shorts việt nam");
+      const videos = await window.RustTubeAPI.searchYouTube("#shorts");
       feedEl.innerHTML = "";
+      if (!videos || videos.length === 0) {
+        feedEl.innerHTML = `<div style="padding:32px;text-align:center;color:#fff">Không tải được Shorts. Thử lại sau.</div>`;
+        return;
+      }
 
       shortsObserver = new IntersectionObserver(
         (entries) => {
@@ -167,21 +175,22 @@ window.FeedUI = (function () {
             const vidId = entry.target.dataset.videoId;
             if (!iframe || !vidId) return;
             if (entry.isIntersecting) {
-              const targetUrl = `https://www.youtube-nocookie.com/embed/${vidId}?autoplay=1&playsinline=1&loop=1&playlist=${vidId}&rel=0`;
+              const targetUrl = buildShortUrl(vidId);
               if (iframe.src !== targetUrl) iframe.src = targetUrl;
             } else {
               if (iframe.src) iframe.src = "";
             }
           });
         },
-        { root: feedEl, threshold: 0.65 }
+        { root: feedEl, threshold: 0.55 }
       );
 
-      videos.forEach((v) => {
+      videos.forEach((v, idx) => {
         const card = document.createElement("div");
         card.className = "short-card";
         card.dataset.videoId = v.id;
         card.innerHTML = `
+          <img class="short-thumb-bg" src="${v.thumbnail}" alt="" />
           <iframe class="short-iframe" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
           <div class="short-actions">
             <button class="short-action-btn" data-act="like">
@@ -208,6 +217,11 @@ window.FeedUI = (function () {
         `;
         card.querySelector(".short-title").textContent = v.title;
         card.querySelector(".short-channel").textContent = `${v.channel_name} • ${v.views}`;
+
+        // Tự động nạp & phát ngay video Short đầu tiên
+        if (idx === 0) {
+          card.querySelector(".short-iframe").src = buildShortUrl(v.id);
+        }
 
         card.querySelectorAll(".short-action-btn").forEach((btn) => {
           btn.addEventListener("click", (e) => {

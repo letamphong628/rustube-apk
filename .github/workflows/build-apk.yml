@@ -125,6 +125,82 @@ jobs:
           print("Patched AndroidManifest.xml successfully.")
           PYEOF
 
+      - name: Patch MainActivity.kt (Native PiP & Background Audio Mode)
+        run: |
+          MAIN_KT=$(find src-tauri/gen/android/app/src/main/java -name "MainActivity.kt" | head -n 1)
+          cat << 'KTEOF' > "$MAIN_KT"
+          package com.rustube.revanced
+
+          import android.app.PictureInPictureParams
+          import android.content.res.Configuration
+          import android.os.Build
+          import android.util.Rational
+          import android.webkit.JavascriptInterface
+          import android.webkit.WebView
+
+          class MainActivity : TauriActivity() {
+              private var isVideoActive = false
+              private var isAudioOnlyMode = false
+              private var webViewRef: WebView? = null
+
+              inner class AndroidBridge {
+                  @JavascriptInterface
+                  fun setVideoActive(active: Boolean) {
+                      isVideoActive = active
+                  }
+
+                  @JavascriptInterface
+                  fun setAudioOnlyMode(audioOnly: Boolean) {
+                      isAudioOnlyMode = audioOnly
+                  }
+
+                  @JavascriptInterface
+                  fun enterPip() {
+                      runOnUiThread {
+                          triggerNativePip()
+                      }
+                  }
+              }
+
+              override fun onWebViewCreate(webView: WebView) {
+                  super.onWebViewCreate(webView)
+                  webViewRef = webView
+                  webView.settings.mediaPlaybackRequiresUserGesture = false
+                  webView.addJavascriptInterface(AndroidBridge(), "AndroidNative")
+              }
+
+              private fun triggerNativePip() {
+                  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                      val params = PictureInPictureParams.Builder()
+                          .setAspectRatio(Rational(16, 9))
+                          .build()
+                      enterPictureInPictureMode(params)
+                  }
+              }
+
+              override fun onUserLeaveHint() {
+                  super.onUserLeaveHint()
+                  if (isVideoActive && !isAudioOnlyMode) {
+                      triggerNativePip()
+                  }
+              }
+
+              override fun onPictureInPictureModeChanged(
+                  isInPictureInPictureMode: Boolean,
+                  newConfig: Configuration
+              ) {
+                  super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+                  webViewRef?.post {
+                      webViewRef?.evaluateJavascript(
+                          "window.dispatchEvent(new CustomEvent('android-pip-change', { detail: $isInPictureInPictureMode }));",
+                          null
+                      )
+                  }
+              }
+          }
+          KTEOF
+          echo "Patched $MAIN_KT successfully."
+
       - name: Build Android APK (ARM64)
         run: cargo tauri android build --apk
 

@@ -78,13 +78,13 @@ window.PlayerControls = (function () {
       ? watchData.combined_streams
       : watchData.video_streams;
 
-    qualitySelect.innerHTML = "";
+    if (qualitySelect) qualitySelect.innerHTML = "";
     streams.forEach((s, idx) => {
       const opt = document.createElement("option");
       opt.value = String(idx);
       opt.textContent = s.quality_label || `Stream ${idx + 1}`;
       opt.dataset.url = s.url;
-      qualitySelect.appendChild(opt);
+      if (qualitySelect) qualitySelect.appendChild(opt);
     });
 
     // Khóa chất lượng mặc định theo cài đặt ReVanced
@@ -117,7 +117,7 @@ window.PlayerControls = (function () {
       videoEl.classList.remove("hidden");
       if (gestureL) gestureL.classList.remove("hidden");
       if (gestureR) gestureR.classList.remove("hidden");
-      qualitySelect.value = String(chosenIdx);
+      if (qualitySelect) qualitySelect.value = String(chosenIdx);
       videoEl.src = streams[chosenIdx].url;
       videoEl.onerror = useEmbedFallback;
     } else if (watchData.hls_url) {
@@ -138,9 +138,10 @@ window.PlayerControls = (function () {
 
     const defaultSpeed = settings.default_speed || 1.0;
     videoEl.playbackRate = defaultSpeed;
-    speedSelect.value = String(defaultSpeed);
+    if (speedSelect) speedSelect.value = String(defaultSpeed);
 
     setupMediaSession(watchData);
+    notifyAndroidVideoState(true);
     videoEl.play().catch(() => {});
   }
 
@@ -160,7 +161,7 @@ window.PlayerControls = (function () {
 
   videoEl.addEventListener("loadedmetadata", renderSponsorBar);
 
-  qualitySelect.addEventListener("change", () => {
+  if (qualitySelect) qualitySelect.addEventListener("change", () => {
     const opt = qualitySelect.options[qualitySelect.selectedIndex];
     if (!opt || !opt.dataset.url) return;
     const current = videoEl.currentTime;
@@ -170,7 +171,7 @@ window.PlayerControls = (function () {
     if (wasPlaying) videoEl.play().catch(() => {});
   });
 
-  speedSelect.addEventListener("change", () => {
+  if (speedSelect) speedSelect.addEventListener("change", () => {
     videoEl.playbackRate = parseFloat(speedSelect.value) || 1.0;
   });
 
@@ -237,7 +238,71 @@ window.PlayerControls = (function () {
     if (embedEl) embedEl.src = "";
     watchSheetEl.classList.remove("minimized");
     watchSheetEl.classList.add("hidden");
+    notifyAndroidVideoState(false);
   });
+
+
+  const btnPip = document.getElementById("btn-pip");
+  if (btnPip) {
+    btnPip.addEventListener("click", async () => {
+      if (window.AndroidNative && window.AndroidNative.enterPip) {
+        audioOnlyMode = false;
+        window.AndroidNative.setAudioOnlyMode(false);
+        window.AndroidNative.enterPip();
+        return;
+      }
+      try {
+        if (!videoEl.classList.contains("hidden") && document.pictureInPictureEnabled && videoEl.requestPictureInPicture) {
+          if (document.pictureInPictureElement) {
+            await document.exitPictureInPicture();
+          } else {
+            await videoEl.requestPictureInPicture();
+          }
+        } else {
+          // Chuyển sang chế độ thu nhỏ nổi Mini-Player khi phát qua khung YouTube
+          watchSheetEl.classList.remove("sheet-enter");
+          watchSheetEl.classList.add("minimized");
+          window.RustTubeAPI.showToast("Đã bật chế độ thu nhỏ (PiP)");
+        }
+      } catch (err) {
+        watchSheetEl.classList.remove("sheet-enter");
+        watchSheetEl.classList.add("minimized");
+        window.RustTubeAPI.showToast("Đã thu nhỏ trình phát");
+      }
+    });
+  }
+
+
+  let audioOnlyMode = false;
+
+  function notifyAndroidVideoState(active) {
+    if (window.AndroidNative && window.AndroidNative.setVideoActive) {
+      window.AndroidNative.setVideoActive(!!active);
+    }
+  }
+
+  window.addEventListener("android-pip-change", (e) => {
+    document.body.classList.toggle("in-pip-mode", !!e.detail);
+  });
+
+  const btnAudioBg = document.getElementById("btn-audio-bg");
+  if (btnAudioBg) {
+    btnAudioBg.addEventListener("click", () => {
+      audioOnlyMode = !audioOnlyMode;
+      if (window.AndroidNative && window.AndroidNative.setAudioOnlyMode) {
+        window.AndroidNative.setAudioOnlyMode(audioOnlyMode);
+      }
+      if (audioOnlyMode) {
+        btnAudioBg.style.background = "var(--accent-red)";
+        btnAudioBg.style.color = "#ffffff";
+        window.RustTubeAPI.showToast("🎧 Đã bật phát nền âm thanh (kéo thanh thông báo để điều khiển)");
+      } else {
+        btnAudioBg.style.background = "";
+        btnAudioBg.style.color = "";
+        window.RustTubeAPI.showToast("📺 Đã tắt chế độ Tai nghe — thoát app sẽ hiện cửa sổ PiP");
+      }
+    });
+  }
 
   return { loadWatchData };
 })();
